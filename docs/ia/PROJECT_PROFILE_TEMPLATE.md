@@ -65,6 +65,10 @@ Document each exception with its scope, reason, owner, and review trigger. Do no
 
 ## Source-project migration notes
 
-The source project has ServeRest-specific environment names and a per-request API report helper. These are not universal defaults. Its current report policy redacts only password fields and preserves other values, including token/authorization fields; review that policy rather than copying it. The portable doctrine recommends masking credentials, tokens, authorization data, and sensitive fields.
+The source project uses TypeScript, Playwright, Node, Axios for API calls, POM for browser UI, and DDD layers for API clients. It validates response contracts by OpenAPI operation and status at runtime, keeps API specs out of browser projects, and runs ESLint with zero warnings. These are source-project conventions; choose and document applicable equivalents for the target project.
+
+The source project's ServeRest configuration requires `SERVEREST_BASE_URL`, configured from a local ignored `.env` or CI secret. Its CI uses `SERVEREST_BASE_URL_DEV` for pull requests targeting `develop`; `SERVEREST_BASE_URL_HMG` and `SERVEREST_BASE_URL_PRD` are reserved for separately scoped workflows. Its manual workflow allows DEV/HMG selection only. Its current API suite mutates remote data and must never run against PRD. These names and environment mappings are examples only; do not copy them unless they are valid for the target project.
 
 The source project's API reporting behavior is also project-specific: every API request in an API spec runs through `runApiRequestStep` in `utils/testing/api-response-report.ts`, creating a named Playwright Test Step and JSON attachment with expected and actual status/body for both passes and failures. Expected snapshots come from documented contracts or scenario expectations, not copied responses. Divergences include a readable field-level comparison while preserving the original assertion failure. Adapt these requirements and paths to the target project; do not imply that this helper exists unless it has been implemented there.
+
+Its current report policy redacts only password fields and preserves other values, including token/authorization fields. Review that policy rather than copying it. The portable doctrine recommends masking credentials, tokens, authorization data, and sensitive fields.
